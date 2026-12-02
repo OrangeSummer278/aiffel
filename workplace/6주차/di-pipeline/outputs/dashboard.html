@@ -61,6 +61,9 @@ header .q { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
 .card h3 { font-size: 15px; font-weight: 700; }
 .card .note { font-size: 13px; color: var(--ink-2); margin: 2px 0 12px; }
 .chart-box { position: relative; height: 300px; }
+.chart-box.short { height: 210px; }
+.chart-box.tall { height: 500px; }
+.card h3.sub-h { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--grid); }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 th { text-align: right; color: var(--ink-2); font-weight: 600; font-size: 13px; padding: 8px 10px; border-bottom: 2px solid var(--grid); white-space: nowrap; }
@@ -120,13 +123,16 @@ footer { color: var(--ink-2); font-size: 12px; padding: 8px 2px 24px; }
   <section class="charts">
     <div class="card">
       <h3>첫 구매 월별 30일 재구매율</h3>
-      <div class="note">9월만 낮다. 9월을 쿠폰 여부로 나누면 쿠폰 없는 고객은 8월 수준이다.</div>
-      <div class="chart-box"><canvas id="c-rate" role="img" aria-label="코호트별 30일 재구매율 막대 차트: 6월 24.4%, 7월 26.4%, 8월 26.8%, 9월 전체 16.7%, 9월 쿠폰 없음 27.8%, 9월 쿠폰 8.6%"></canvas></div>
+      <div class="note">6~8월은 24~27%로 비슷하고, <b>9월만 16.7%로 8월보다 10.1%p 낮다.</b></div>
+      <div class="chart-box short"><canvas id="c-rate" role="img" aria-label="첫 구매 월별 30일 재구매율 막대 차트: 6월 24.4%, 7월 26.4%, 8월 26.8%, 9월 16.7%"></canvas></div>
+      <h3 class="sub-h">9월 코호트를 쿠폰 여부로 나누면</h3>
+      <div class="note">쿠폰 없이 산 고객은 8월 수준(점선)이고, 쿠폰 고객만 낮다.</div>
+      <div class="chart-box short"><canvas id="c-sep" role="img" aria-label="9월 코호트 쿠폰 여부별 30일 재구매율: 쿠폰 없음 27.8%, FALL_FIRST 쿠폰 8.6%, 8월 기준선 26.8%"></canvas></div>
     </div>
     <div class="card">
       <h3>신규 고객 구성: 8월 vs 9월 (명)</h3>
       <div class="note">9월에 늘어난 신규 고객 대부분이 소셜 광고 쿠폰 고객이다.</div>
-      <div class="chart-box"><canvas id="c-mix" role="img" aria-label="8월과 9월 신규 고객의 가입 채널과 쿠폰 구성 누적 막대 차트"></canvas></div>
+      <div class="chart-box tall"><canvas id="c-mix" role="img" aria-label="8월과 9월 신규 고객의 가입 채널과 쿠폰 구성 누적 막대 차트"></canvas></div>
     </div>
   </section>
 
@@ -190,9 +196,14 @@ footer { color: var(--ink-2); font-size: 12px; padding: 8px 2px 24px; }
 
 <script>
 const DATA = {
-  rate: { labels: ["6월", "7월", "8월", "9월 전체", "9월 쿠폰 없음", "9월 쿠폰"],
-          values: [24.4, 26.4, 26.8, 16.7, 27.8, 8.6],
-          n: [648, 830, 824, 1835, 777, 1058] },
+  rate: { labels: ["6월", "7월", "8월", "9월"],
+          values: [24.4, 26.4, 26.8, 16.7],
+          n: [648, 830, 824, 1835],
+          emph: 3, emphNote: "8월 대비 −10.1%p" },
+  sep:  { labels: ["9월 · 쿠폰 없음", "9월 · FALL_FIRST 쿠폰"],
+          values: [27.8, 8.6],
+          n: [777, 1058],
+          ref: { value: 26.8, label: "8월 26.8%" } },
   mix: { months: ["8월", "9월"],
          series: [
            { key: "organic", label: "organic", data: [397, 352], color: "--s1" },
@@ -218,33 +229,68 @@ const valueLabels = {
     ctx.font = "600 13px " + Chart.defaults.font.family;
     ctx.textAlign = "center";
     chart.getDatasetMeta(0).data.forEach((bar, i) => {
-      ctx.fillText(opts.format(chart.data.datasets[0].data[i]), bar.x, bar.y - 6);
+      const v = opts.format(chart.data.datasets[0].data[i]);
+      if (opts.emph === i) {
+        ctx.font = "700 16px " + Chart.defaults.font.family;
+        ctx.fillText(v, bar.x, bar.y - 6);
+        if (opts.emphNote) {
+          ctx.font = "700 13px " + Chart.defaults.font.family;
+          ctx.fillText(opts.emphNote, bar.x, bar.y - 26);
+        }
+        ctx.font = "600 13px " + Chart.defaults.font.family;
+      } else {
+        ctx.fillText(v, bar.x, bar.y - 6);
+      }
     });
     ctx.restore();
   }
 };
 
-const rateColors = DATA.rate.labels.map(l => l === "9월 쿠폰" ? css("--coupon") : css("--context"));
-new Chart(document.getElementById("c-rate"), {
-  type: "bar",
-  data: { labels: DATA.rate.labels,
-          datasets: [{ label: "30일 재구매율", data: DATA.rate.values, backgroundColor: rateColors,
-                       borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: "bottom", maxBarThickness: 48 }] },
-  options: {
-    responsive: true, maintainAspectRatio: false, animation: false,
-    layout: { padding: { top: 20 } },
-    plugins: {
-      legend: { display: false },
-      valueLabels: { format: v => v.toFixed(1) + "%" },
-      tooltip: { callbacks: { label: c => `재구매율 ${c.parsed.y.toFixed(1)}% · 고객 ${DATA.rate.n[c.dataIndex].toLocaleString()}명` } }
+// 기준선 (9월 분해 차트의 8월 수준)
+const refLine = {
+  id: "refLine",
+  afterDatasetsDraw(chart, _args, opts) {
+    if (!opts || opts.value == null) return;
+    const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+    const py = y.getPixelForValue(opts.value);
+    ctx.save();
+    ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = css("--ink-2"); ctx.font = "12px " + Chart.defaults.font.family; ctx.textAlign = "right";
+    ctx.fillText(opts.label, right, py - 6);
+    ctx.restore();
+  }
+};
+
+function rateChart(id, d, colors) {
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels: d.labels,
+            datasets: [{ label: "30일 재구매율", data: d.values, backgroundColor: colors,
+                         borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: "bottom", maxBarThickness: 56 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      layout: { padding: { top: 20 } },
+      plugins: {
+        legend: { display: false },
+        valueLabels: { format: v => v.toFixed(1) + "%", emph: d.emph, emphNote: d.emphNote },
+        refLine: d.ref || {},
+        tooltip: { callbacks: { label: c => `재구매율 ${c.parsed.y.toFixed(1)}% · 고객 ${d.n[c.dataIndex].toLocaleString()}명` } }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, max: 40, ticks: { callback: v => v + "%", stepSize: 10 }, grid: { color: css("--grid") } }
+      }
     },
-    scales: {
-      x: { grid: { display: false } },
-      y: { beginAtZero: true, max: 35, ticks: { callback: v => v + "%" }, grid: { color: css("--grid") } }
-    }
-  },
-  plugins: [valueLabels]
-});
+    plugins: [valueLabels, refLine]
+  });
+}
+
+// 6~9월: 9월만 진하게, 나머지는 배경색
+rateChart("c-rate", DATA.rate, DATA.rate.labels.map(l => l === "9월" ? css("--ink") : css("--context")));
+// 9월 분해: 쿠폰은 주황(다른 차트와 같은 뜻)
+rateChart("c-sep", DATA.sep, [css("--context"), css("--coupon")]);
 
 new Chart(document.getElementById("c-mix"), {
   type: "bar",
