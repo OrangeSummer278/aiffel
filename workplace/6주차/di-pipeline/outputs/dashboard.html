@@ -42,6 +42,12 @@ header .q { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
 .answer p { font-size: 15px; }
 .answer b { font-weight: 700; }
 
+.reco { background: var(--surface); border-left: 5px solid var(--ink-2); border-radius: var(--radius);
+  padding: 14px 22px; margin-bottom: var(--gap); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.reco .tag { font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: .5px; margin-bottom: 4px; }
+.reco p { font-size: 15px; }
+.reco ol { font-size: 15px; padding-left: 22px; margin-top: 6px; }
+.reco li { margin-bottom: 2px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
 .kpi { background: var(--surface); border-radius: var(--radius); padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .kpi .label { font-size: 13px; color: var(--ink-2); }
@@ -91,6 +97,17 @@ footer { color: var(--ink-2); font-size: 12px; padding: 8px 2px 24px; }
     <p>하지만 <b>쿠폰 없이 처음 산 9월 고객은 27.8%로 8월과 같습니다.</b>
       하락은 재구매율이 낮은 <b>소셜 광고 쿠폰(FALL_FIRST) 고객 1,058명(재구매 8.6%)</b>이 9월 신규 고객의 58%를 차지한 <b>구성 변화</b> 때문입니다.
       쿠폰 자체가 재구매를 낮췄는지는 아직 구분되지 않습니다.</p>
+  </section>
+
+  <section class="reco" aria-label="권고">
+    <div class="tag">권고</div>
+    <p>쿠폰은 신규 유입을 크게 늘렸지만(소셜 광고 신규 고객 월 100~110명 → 9월 1,175명) 재구매로는 잘 이어지지 않았습니다.
+      <b>다음 달은 테스트로 운영하시길 권합니다.</b></p>
+    <ol>
+      <li><b>채널 내 비교군:</b> FALL_FIRST 쿠폰을 소셜 광고 외 채널에도 열고, 각 채널 안에서 일부 고객에게는 쿠폰을 보여 주지 않는 무작위 비교군을 둡니다.</li>
+      <li><b>성공 기준:</b> 쿠폰군과 비교군의 30일 재구매율 차이</li>
+      <li><b>추가 권고:</b> 광고비 데이터를 확보해 신규 고객 1인당 광고비와 1인당 첫 달 구매·30일 재구매 순매출(9월 쿠폰 고객 기준 58,131원)을 함께 비교합니다.</li>
+    </ol>
   </section>
 
   <section class="kpis">
