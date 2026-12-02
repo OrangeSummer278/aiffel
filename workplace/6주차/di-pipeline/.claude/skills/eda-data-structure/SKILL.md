@@ -1,5 +1,5 @@
 ---
-name: EDA_data_structure
+name: eda-data-structure
 description: CSV 파일 하나의 구조(.info 형식), 숫자형 열의 이상치(IQR 표시)와 요약, 범주형 열의 카테고리 요약을 한다. "이 데이터 구조 알려 줘", "숫자 이상치 있어?", "범주별로 얼마나 있어?"처럼 분석 전에 파일 하나를 훑을 때 쓴다.
 ---
 
@@ -10,7 +10,7 @@ description: CSV 파일 하나의 구조(.info 형식), 숫자형 열의 이상�
 
 1. 프로젝트 폴더에 `input/context.md`(공식 정의 문서)가 있으면 먼저 읽는다. 그 정의(예: 유효 주문, 취소 전표)가 아래 일반 규칙보다 우선한다. 일반 규칙으로 잡은 값이 공식 정의로 이미 처리되는 값이면 그 사실을 적는다. 문서가 없으면 일반 규칙만 쓴다.
 2. 이 폴더의 `eda_data_structure.py`를 실행한다. 직접 계산하지 않고 출력된 숫자를 그대로 쓴다.
-   `python .claude/skills/EDA_data_structure/eda_data_structure.py <csv경로> [--iqr 1.5] [--top 10]`
+   `python .claude/skills/eda-data-structure/eda_data_structure.py <csv경로> [--iqr 1.5] [--top 10]`
 3. 답은 아래 순서로, 숫자를 먼저 쓰고 해석은 짧게 붙인다.
    - **사용한 기준** 한 줄: 숫자형 이상치는 IQR 1.5배(로그 변환 없음, 표시만), 범주형은 값별 건수와 비율.
    - **1. 구조 (.info)**: 행·열 수, 열별 non-null 수와 dtype.
