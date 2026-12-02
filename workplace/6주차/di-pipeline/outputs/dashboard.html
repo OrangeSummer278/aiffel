@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9월 신규 고객 재구매</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7;
+  --context: #b3b3b3; --coupon: #f47230;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+  --answer-bg: #fff4ed; --answer-border: #f47230;
+  --gap: 16px; --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030;
+    --context: #5c5c5c; --coupon: #e76624;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    --answer-bg: #2a1a12; --answer-border: #e76624;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030;
+  --context: #5c5c5c; --coupon: #e76624;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+  --answer-bg: #2a1a12; --answer-border: #e76624;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  background: var(--page); color: var(--ink); line-height: 1.55; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: var(--gap); }
+header { margin: 8px 0 12px; }
+header h1 { font-size: 22px; font-weight: 700; }
+header .q { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+
+.answer { background: var(--answer-bg); border-left: 5px solid var(--answer-border); border-radius: var(--radius);
+  padding: 18px 22px; margin-bottom: var(--gap); }
+.answer .tag { font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: .5px; }
+.answer h2 { font-size: 21px; font-weight: 700; margin: 4px 0 8px; }
+.answer p { font-size: 15px; }
+.answer b { font-weight: 700; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.kpi { background: var(--surface); border-radius: var(--radius); padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.kpi .label { font-size: 13px; color: var(--ink-2); }
+.kpi .value { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .sub { font-size: 13px; color: var(--ink-2); }
+.kpi.accent .value { color: var(--ink); }
+.kpi.accent { border-top: 4px solid var(--coupon); }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.card { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card h3 { font-size: 15px; font-weight: 700; }
+.card .note { font-size: 13px; color: var(--ink-2); margin: 2px 0 12px; }
+.chart-box { position: relative; height: 300px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: right; color: var(--ink-2); font-weight: 600; font-size: 13px; padding: 8px 10px; border-bottom: 2px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+tr.hl td { font-weight: 700; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.tables { display: grid; grid-template-columns: 1fr; gap: var(--gap); margin-bottom: var(--gap); }
+td:first-child { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.notes ul { padding-left: 18px; font-size: 14px; }
+.notes li { margin-bottom: 4px; }
+footer { color: var(--ink-2); font-size: 12px; padding: 8px 2px 24px; }
+
+@media (max-width: 640px) {
+  .charts, .tables { grid-template-columns: 1fr; }
+  .answer h2 { font-size: 18px; }
+}
+@media print { body { background: #fff; } .card, .kpi { box-shadow: none; border: 1px solid #ddd; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>9월 신규 고객 재구매 점검</h1>
+    <div class="q">질문: "9월에 처음 구매한 고객들이 8월 고객보다 재구매를 덜 하나요? 왜 그런가요? 캠페인을 계속해야 할까요?"</div>
+  </header>
+
+  <section class="answer" aria-label="답">
+    <div class="tag">답</div>
+    <h2>네, 9월 고객의 30일 재구매율은 16.7%로 8월(26.8%)보다 10.1%p 낮습니다.</h2>
+    <p>하지만 <b>쿠폰 없이 처음 산 9월 고객은 27.8%로 8월과 같습니다.</b>
+      하락은 재구매율이 낮은 <b>소셜 광고 쿠폰(FALL_FIRST) 고객 1,058명(재구매 8.6%)</b>이 9월 신규 고객의 58%를 차지한 <b>구성 변화</b> 때문입니다.
+      쿠폰 자체가 재구매를 낮췄는지는 아직 구분되지 않습니다.</p>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">9월 코호트 30일 재구매율</div><div class="value">16.7%</div><div class="sub">8월 26.8% · −10.1%p (p&lt;0.001)</div></div>
+    <div class="kpi"><div class="label">9월 · 쿠폰 없이 첫 구매</div><div class="value">27.8%</div><div class="sub">777명 · 8월과 차이 +1.0%p (p=0.66)</div></div>
+    <div class="kpi accent"><div class="label">9월 · FALL_FIRST 쿠폰 고객</div><div class="value">8.6%</div><div class="sub">1,058명 · 9월 신규의 58%</div></div>
+    <div class="kpi"><div class="label">9월 신규(첫 구매) 고객</div><div class="value">1,835명</div><div class="sub">8월 824명 · 2.2배</div></div>
+  </section>
+
+  <section class="charts">
+    <div class="card">
+      <h3>첫 구매 월별 30일 재구매율</h3>
+      <div class="note">9월만 낮다. 9월을 쿠폰 여부로 나누면 쿠폰 없는 고객은 8월 수준이다.</div>
+      <div class="chart-box"><canvas id="c-rate" role="img" aria-label="코호트별 30일 재구매율 막대 차트: 6월 24.4%, 7월 26.4%, 8월 26.8%, 9월 전체 16.7%, 9월 쿠폰 없음 27.8%, 9월 쿠폰 8.6%"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>신규 고객 구성: 8월 vs 9월 (명)</h3>
+      <div class="note">9월에 늘어난 신규 고객 대부분이 소셜 광고 쿠폰 고객이다.</div>
+      <div class="chart-box"><canvas id="c-mix" role="img" aria-label="8월과 9월 신규 고객의 가입 채널과 쿠폰 구성 누적 막대 차트"></canvas></div>
+    </div>
+  </section>
+
+  <section class="tables">
+    <div class="card scroll">
+      <h3>세그먼트별 30일 재구매율</h3>
+      <div class="note">같은 채널끼리 비교하면 쿠폰 없는 고객은 8월과 비슷하다. 소셜 광고 고객은 원래 낮다.</div>
+      <table>
+        <thead><tr><th>가입 채널 · 첫 주문</th><th>8월 고객</th><th>8월</th><th>9월 고객</th><th>9월</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:var(--s1)"></span>organic</td><td>397</td><td>27.5%</td><td>352</td><td>28.7%</td></tr>
+          <tr><td><span class="swatch" style="background:var(--s3)"></span>search_ad</td><td>237</td><td>27.8%</td><td>223</td><td>31.4%</td></tr>
+          <tr><td><span class="swatch" style="background:var(--s4)"></span>referral</td><td>80</td><td>33.8%</td><td>85</td><td>37.6%</td></tr>
+          <tr><td><span class="swatch" style="background:var(--s5)"></span>social_ad · 쿠폰 없음</td><td>110</td><td>17.3%</td><td>117</td><td>11.1%</td></tr>
+          <tr class="hl"><td><span class="swatch" style="background:var(--s2)"></span>social_ad · FALL_FIRST 쿠폰</td><td>—</td><td>—</td><td>1,058</td><td>8.6%</td></tr>
+          <tr><td>전체</td><td>824</td><td>26.8%</td><td>1,835</td><td>16.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card scroll">
+      <h3>캠페인 판단용: 9월 신규 고객 1인당 (첫 구매 후 30일)</h3>
+      <div class="note">매출은 모두 쿠폰 할인 후 순매출(실제 결제 금액)이며, 할인액은 이미 빠진 금액이다.<br>쿠폰 고객 1,058명 합계: 첫 주문 순매출 5,372만 원 · 할인액 1,343만 원 · 30일 재구매 매출 779만 원</div>
+      <table>
+        <thead><tr><th>그룹</th><th>고객</th><th>첫 주문 매출</th><th>쿠폰 할인액</th><th>재구매율</th><th>30일 재구매 매출</th><th>30일 매출 합</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>FALL_FIRST 쿠폰</td><td>1,058</td><td>50,773원</td><td>12,693원</td><td>8.6%</td><td>7,359원</td><td>58,131원</td></tr>
+          <tr><td>social_ad · 쿠폰 없음</td><td>117</td><td>61,085원</td><td>0원</td><td>11.1%</td><td>11,729원</td><td>72,815원</td></tr>
+          <tr><td>그 외 채널 · 쿠폰 없음</td><td>660</td><td>64,574원</td><td>0원</td><td>30.8%</td><td>26,133원</td><td>90,707원</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h3>원인 해석</h3>
+      <ul>
+        <li>소셜 광고 가입자 비중: 8월 13% → 9월 64%</li>
+        <li>9월 채널별 재구매율을 8월 채널 구성으로 다시 계산하면 <b>27.7%</b> (8월 26.8%) → 하락의 거의 전부가 구성 변화</li>
+        <li>소셜 광고 안에서 쿠폰 8.6% vs 쿠폰 없음 11.1%: 차이 −2.5%p, p=0.36으로 유의하지 않음 (쿠폰 없는 비교군 117명)</li>
+        <li>소셜 광고 신규 고객: 평소 월 100~110명 → 9월 1,175명 (캠페인 유입으로 추정, 비교군 없음)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>한계</h3>
+      <ul>
+        <li>광고비·상품 원가가 데이터에 없어 수익성은 계산하지 못함</li>
+        <li>쿠폰 고객이 전원 소셜 광고 가입자라 쿠폰 효과와 채널 효과를 분리할 수 없음 (인과 아님)</li>
+        <li>30일 재구매만 봄. 60·90일 재구매는 11~12월 데이터가 필요</li>
+        <li>10월 코호트는 30일 관찰이 끝나지 않아 비교에서 제외</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    기준: 재무팀·CRM팀 합의 공식 정의. 고객 = 회원, 유효 주문 = 취소·취소 전표·상쇄된 원 주문 제외,
+    30일 재구매 = 첫 유효 주문 이후 30일 이내 유효 주문 1건 이상. 데이터 2026-06-01 ~ 2026-10-31.
+    쿠폰 할인액은 쿠폰가 = 정가 × 80%로 계산. 재현: analysis/campaign_repurchase_analysis.py
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  rate: { labels: ["6월", "7월", "8월", "9월 전체", "9월 쿠폰 없음", "9월 쿠폰"],
+          values: [24.4, 26.4, 26.8, 16.7, 27.8, 8.6],
+          n: [648, 830, 824, 1835, 777, 1058] },
+  mix: { months: ["8월", "9월"],
+         series: [
+           { key: "organic", label: "organic", data: [397, 352], color: "--s1" },
+           { key: "coupon", label: "social_ad · FALL_FIRST 쿠폰", data: [null, 1058], color: "--s2" },
+           { key: "search", label: "search_ad", data: [237, 223], color: "--s3" },
+           { key: "referral", label: "referral", data: [80, 85], color: "--s4" },
+           { key: "social", label: "social_ad · 쿠폰 없음", data: [110, 117], color: "--s5" }
+         ] }
+};
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = css("--ink-2");
+Chart.defaults.borderColor = css("--grid");
+
+// 막대 위에 값 표시 (색 대비 보완용 직접 라벨)
+const valueLabels = {
+  id: "valueLabels",
+  afterDatasetsDraw(chart, _args, opts) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.fillStyle = css("--ink");
+    ctx.font = "600 13px " + Chart.defaults.font.family;
+    ctx.textAlign = "center";
+    chart.getDatasetMeta(0).data.forEach((bar, i) => {
+      ctx.fillText(opts.format(chart.data.datasets[0].data[i]), bar.x, bar.y - 6);
+    });
+    ctx.restore();
+  }
+};
+
+const rateColors = DATA.rate.labels.map(l => l === "9월 쿠폰" ? css("--coupon") : css("--context"));
+new Chart(document.getElementById("c-rate"), {
+  type: "bar",
+  data: { labels: DATA.rate.labels,
+          datasets: [{ label: "30일 재구매율", data: DATA.rate.values, backgroundColor: rateColors,
+                       borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: "bottom", maxBarThickness: 48 }] },
+  options: {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    layout: { padding: { top: 20 } },
+    plugins: {
+      legend: { display: false },
+      valueLabels: { format: v => v.toFixed(1) + "%" },
+      tooltip: { callbacks: { label: c => `재구매율 ${c.parsed.y.toFixed(1)}% · 고객 ${DATA.rate.n[c.dataIndex].toLocaleString()}명` } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: true, max: 35, ticks: { callback: v => v + "%" }, grid: { color: css("--grid") } }
+    }
+  },
+  plugins: [valueLabels]
+});
+
+new Chart(document.getElementById("c-mix"), {
+  type: "bar",
+  data: { labels: DATA.mix.months,
+          datasets: DATA.mix.series.map(s => ({ label: s.label, data: s.data, backgroundColor: css(s.color),
+            borderColor: css("--surface"), borderWidth: 2, borderSkipped: false, maxBarThickness: 90 })) },
+  options: {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "nearest", intersect: true },
+    plugins: {
+      legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "rectRounded", padding: 14, color: css("--ink-2") } },
+      tooltip: { callbacks: {
+        label: c => {
+          const total = DATA.mix.series.reduce((a, s) => a + (s.data[c.dataIndex] || 0), 0);
+          return `${c.dataset.label}: ${c.parsed.y.toLocaleString()}명 (${(c.parsed.y / total * 100).toFixed(0)}%)`;
+        },
+        footer: items => `합계 ${DATA.mix.series.reduce((a, s) => a + (s.data[items[0].dataIndex] || 0), 0).toLocaleString()}명`
+      } }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, beginAtZero: true, ticks: { callback: v => v.toLocaleString() }, grid: { color: css("--grid") } }
+    }
+  }
+});
+</script>
+</body>
+</html>
